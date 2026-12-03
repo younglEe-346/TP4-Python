@@ -5,7 +5,7 @@ derrière, ni si la base est un fichier ou en mémoire.
 """
 from abc import ABC, abstractmethod
 
-from sqlalchemy import and_, create_engine, func, or_, select
+from sqlalchemy import and_, create_engine, event, func, or_, select
 from sqlalchemy.orm import Session
 
 import base
@@ -59,6 +59,8 @@ class DepotORM(Depot):
     def __init__(self, url: str = "sqlite://"):
         """"sqlite://" : une base en mémoire ; "sqlite:///atelier.db" : un fichier (fourni)."""
         self.moteur = create_engine(url)
+        # SQLite ne vérifie pas les clés étrangères par défaut
+        event.listen(self.moteur, "connect", lambda conn, _: conn.execute("PRAGMA foreign_keys = ON"))
         Base.metadata.create_all(self.moteur)
 
     def fermer(self):
